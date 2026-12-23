@@ -1,0 +1,2 @@
+import {useEffect,useRef} from 'react';import {useLocation} from 'react-router-dom';import {api} from '../data/content';
+export default function AnalyticsTracker(){const {pathname}=useLocation(),last=useRef('');useEffect(()=>{if(pathname==='/admin'||last.current===pathname)return;last.current=pathname;api('/api/analytics',{method:'POST',body:JSON.stringify({path:pathname})}).catch(()=>{})},[pathname]);return null}

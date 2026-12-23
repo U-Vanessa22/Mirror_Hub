@@ -1,0 +1,56 @@
+[
+  {
+    "name": "Lake Kivu · Rubavu",
+    "region": "Western Province",
+    "category": "Lakeside",
+    "description": "Relax on the lakeshore, take a boat trip or explore Rubavu.",
+    "destination": "Rubavu, Rwanda",
+    "stay": "Lake Kivu hotels and guesthouses",
+    "price": null
+  },
+  {
+    "name": "Volcanoes National Park",
+    "region": "Northern Province",
+    "category": "Adventure",
+    "description": "Discover the Virunga landscape, guided hikes and permit-based gorilla trekking.",
+    "destination": "Volcanoes National Park Headquarters, Kinigi, Rwanda",
+    "stay": "Musanze and Kinigi lodges",
+    "price": null
+  },
+  {
+    "name": "Akagera National Park",
+    "region": "Eastern Province",
+    "category": "Wildlife",
+    "description": "Explore savannah wildlife, lakes and guided safari experiences.",
+    "destination": "Akagera National Park South Gate, Rwanda",
+    "stay": "Park lodges and nearby guesthouses",
+    "price": null
+  },
+  {
+    "name": "Nyungwe National Park",
+    "region": "Southwestern Rwanda",
+    "category": "Nature",
+    "description": "Explore rainforest trails, primate experiences and the canopy walk.",
+    "destination": "Uwinka Visitor Centre, Nyungwe, Rwanda",
+    "stay": "Nyungwe lodges and guesthouses",
+    "price": null
+  },
+  {
+    "name": "Kigali",
+    "region": "Kigali City",
+    "category": "City & culture",
+    "description": "Discover art galleries, museums, cafés and creative spaces.",
+    "destination": "Kigali, Rwanda",
+    "stay": "Kigali hotels and apartments",
+    "price": null
+  },
+  {
+    "name": "Nyanza",
+    "region": "Southern Province",
+    "category": "Heritage",
+    "description": "Discover Rwanda’s royal heritage at the King’s Palace Museum.",
+    "destination": "King’s Palace Museum, Nyanza, Rwanda",
+    "stay": "Nyanza guesthouses",
+    "price": null
+  }
+]

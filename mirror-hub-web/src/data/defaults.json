@@ -1,0 +1,126 @@
+{
+  "prices": {
+    "Silver": 350000,
+    "Gold": 650000,
+    "Diamond": 1000000
+  },
+  "pricesApproved": false,
+  "email": "",
+  "phone": "",
+  "website": "",
+  "socials": {
+    "Instagram": "https://www.instagram.com/mirrorhub_gallery/",
+    "Facebook": "",
+    "TikTok": "",
+    "YouTube": "",
+    "LinkedIn": "",
+    "House of Seasons Instagram": "https://www.instagram.com/_houseofseasons_/"
+  },
+  "address": "Norrsken House Kigali, 1 KN 78 St, Kigali, Rwanda",
+  "homeTitle": "MIRRORHUB\nA framing masterpiece\nWhere RWANDA is Explored.",
+  "aboutTitle": "Made to reflect what matters.",
+  "aboutText": "Mirror Hub brings together visual storytelling, creative expression and experiences that celebrate the individual.",
+  "galleryTitle": "Every frame tells a story.",
+  "seasonsTitle": "Golden expressions.",
+  "contactTitle": "Let’s create something.",
+  "footerText": "",
+  "galleryDetails": {},
+  "inventory": [],
+  "places": [
+    {
+      "name": "Volcanoes National Park",
+      "region": "Musanze",
+      "category": "Adventure",
+      "description": "Explore the Virunga landscape, guided hikes and permit-based gorilla trekking.",
+      "destination": "Volcanoes National Park Headquarters, Kinigi, Rwanda",
+      "stay": "Lodges in Musanze and Kinigi",
+      "price": null
+    },
+    {
+      "name": "Kigali",
+      "region": "Capital City",
+      "category": "City & culture",
+      "description": "Explore galleries, museums, cafés, markets and creative spaces.",
+      "destination": "Kigali, Rwanda",
+      "stay": "Kigali hotels and apartments",
+      "price": null
+    },
+    {
+      "name": "Akagera National Park",
+      "region": "Eastern Province",
+      "category": "Wildlife",
+      "description": "Discover savannah, lakes and wildlife on a guided safari.",
+      "destination": "Akagera National Park South Gate, Rwanda",
+      "stay": "Park lodges and nearby guesthouses",
+      "price": null
+    },
+    {
+      "name": "Nyungwe National Park",
+      "region": "Southwestern Rwanda",
+      "category": "Nature",
+      "description": "Experience rainforest walks, primate tracking and the canopy walkway.",
+      "destination": "Uwinka Visitor Centre, Nyungwe, Rwanda",
+      "stay": "Nyungwe lodges and guesthouses",
+      "price": null
+    },
+    {
+      "name": "Lake Kivu",
+      "region": "Rubavu & Karongi",
+      "category": "Lakeside",
+      "description": "Enjoy lakeside views, boat trips and a relaxing stay in Rubavu or Karongi.",
+      "destination": "Lake Kivu, Rwanda",
+      "stay": "Lakefront hotels and guesthouses in Rubavu and Karongi",
+      "price": null
+    },
+    {
+      "name": "King’s Palace Museum",
+      "region": "Nyanza",
+      "category": "Heritage",
+      "description": "Discover the reconstructed royal residence and Rwanda’s royal heritage.",
+      "destination": "King’s Palace Museum, Nyanza, Rwanda",
+      "stay": "Guesthouses in Nyanza",
+      "price": null
+    },
+    {
+      "name": "Ethnographic Museum",
+      "region": "Huye",
+      "category": "Heritage",
+      "description": "Learn about Rwandan history, traditions and material culture in Huye.",
+      "destination": "Ethnographic Museum, Huye, Rwanda",
+      "stay": "Hotels and guesthouses in Huye",
+      "price": null
+    },
+    {
+      "name": "Twin Lakes",
+      "region": "Burera & Ruhondo",
+      "category": "Lakeside",
+      "description": "Explore the scenic twin lakes and surrounding northern highlands.",
+      "destination": "Lake Ruhondo, Rwanda",
+      "stay": "Lakeside lodges and Musanze accommodation",
+      "price": null
+    },
+    {
+      "name": "Congo Nile Trail",
+      "region": "Rubavu to Rusizi",
+      "category": "Adventure",
+      "description": "Discover the western lakeshore through staged walking and cycling routes.",
+      "destination": "Congo Nile Trail, Rubavu, Rwanda",
+      "stay": "Guesthouses and lodges along the route",
+      "price": null
+    }
+  ],
+  "media": [],
+  "hours": [
+    "09:00",
+    "10:00",
+    "11:00",
+    "12:00",
+    "14:00",
+    "15:00",
+    "16:00",
+    "17:00"
+  ],
+  "closedDays": [],
+  "packageDetails": {},
+  "destinationVersion": 5
+}

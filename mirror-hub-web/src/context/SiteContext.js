@@ -1,0 +1,4 @@
+import {createContext,useContext,useEffect,useState} from 'react';import defaults from '../data/defaults.json';import {api} from '../data/content';
+const Context=createContext(defaults);export const useSite=()=>useContext(Context);export const money=n=>Number.isFinite(n)?new Intl.NumberFormat('en-RW').format(n)+' RWF':'Ask for a quote';
+export const moneyUsd=n=>Number.isFinite(n)?new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n):'Ask for a quote';
+export function SiteProvider({children}){const [site,setSite]=useState(defaults);useEffect(()=>{let live=true;const refresh=()=>api('/api/site').then(s=>{if(live)setSite(s)}).catch(()=>{});refresh();const t=setInterval(refresh,15000);return()=>{live=false;clearInterval(t)}},[]);return <Context.Provider value={site}>{children}</Context.Provider>}
