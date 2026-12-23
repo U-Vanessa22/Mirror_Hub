@@ -27,10 +27,11 @@ export default function Home({ onBook }) {
               </span>
             ))}
           </h1>
+          {/*
           <p>
             Mirror Hub Resort & Creative Center. A space to create, celebrate
             and capture the moments that matter.
-          </p>
+          </p>*/}
           <div className="actions hero-discovery">
             <Link className="button" to="/gallery">
               Seen <span>↗</span>
