@@ -4,7 +4,9 @@ import '@testing-library/jest-dom';
 // CRA's Jest 27 cannot resolve React Router 7's conditional exports.
 // Use a semantic link stub to verify destinations; production build uses the real router.
 jest.mock('react-router-dom',()=>{const React=require('react');const Anchor=({to,children,end,...props})=>React.createElement('a',{href:to,...props},children);return {MemoryRouter:({children})=>React.createElement(React.Fragment,null,children),Link:Anchor,NavLink:Anchor,useLocation:()=>({pathname:globalThis.window.location.pathname}),useSearchParams:()=>[new URLSearchParams(),()=>{}]}},{virtual:true});
+jest.mock('@vercel/blob/client',()=>({upload:jest.fn()}),{virtual:true});
 const {MemoryRouter}=require('react-router-dom');
+const {upload:mockBlobUpload}=require('@vercel/blob/client');
 const Home=require('./pages/Home').default;
 const Gallery=require('./pages/Gallery').default;
 const Maps=require('./pages/Maps').default;
@@ -235,6 +237,61 @@ test('media dashboard shows only Mirror Hub built-ins plus uploaded media',async
   const uploadedCard=screen.getByRole('img',{name:'Uploaded portrait'}).closest('article');
   expect(within(uploadedCard).getByRole('button',{name:'Unpublish'})).toBeInTheDocument();
  }finally{
+  global.fetch=originalFetch;
+ }
+});
+test('Vercel media uploads go to Blob and save their metadata through the API',async()=>{
+ const previousFlag=process.env.REACT_APP_VERCEL_BLOB_UPLOAD;
+ const originalFetch=global.fetch;
+ const site={...defaults,inventory:[],media:[]};
+ process.env.REACT_APP_VERCEL_BLOB_UPLOAD='true';
+ mockBlobUpload.mockResolvedValue({url:'https://test.public.blob.vercel-storage.com/mirror-hub/photo.png'});
+ global.fetch=jest.fn().mockResolvedValue({
+  ok:true,
+  json:async()=>({site,bookings:[],orders:[],contacts:[],chats:{},views:{},seen:[],blocked:[]}),
+ });
+ try{
+  const {container}=render(<AdminDashboard/>);
+  fireEvent.change(screen.getByLabelText('Administrator token'),{target:{value:'test-token'}});
+  await act(async()=>{
+   fireEvent.submit(container.querySelector('.admin-login'));
+   await Promise.resolve();
+   await Promise.resolve();
+  });
+  fireEvent.click(screen.getByRole('button',{name:'Media'}));
+  const form=container.querySelector('.admin-panel form.form');
+  const fields=within(form);
+  fireEvent.change(fields.getByLabelText('Title'),{target:{value:'Uploaded portfolio image'}});
+  fireEvent.change(fields.getByLabelText('Description'),{target:{value:'A new image'}});
+  fireEvent.change(fields.getByLabelText('Image (JPEG, PNG, WebP)'),{
+   target:{files:[new File(['image'],'photo.png',{type:'image/png'})]},
+  });
+  await act(async()=>{
+   fireEvent.submit(form);
+   await Promise.resolve();
+   await Promise.resolve();
+   await Promise.resolve();
+  });
+  expect(mockBlobUpload).toHaveBeenCalledWith(
+   'mirror-hub/photo.png',
+   expect.any(File),
+   expect.objectContaining({
+    access:'public',
+    handleUploadUrl:'/api/admin/blob-upload',
+    clientPayload:JSON.stringify({adminToken:'test-token'}),
+   })
+  );
+  const registration=global.fetch.mock.calls.find(([url,options])=>url==='/api/admin/media/register'&&options.method==='POST');
+  expect(JSON.parse(registration[1].body)).toMatchObject({
+   url:'https://test.public.blob.vercel-storage.com/mirror-hub/photo.png',
+   section:'gallery',
+   title:'Uploaded portfolio image',
+   description:'A new image',
+  });
+ }finally{
+  if(previousFlag===undefined)delete process.env.REACT_APP_VERCEL_BLOB_UPLOAD;
+  else process.env.REACT_APP_VERCEL_BLOB_UPLOAD=previousFlag;
+  mockBlobUpload.mockReset();
   global.fetch=originalFetch;
  }
 });

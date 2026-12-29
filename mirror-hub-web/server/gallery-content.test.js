@@ -46,6 +46,27 @@ test('gallery details and tagged Seasons uploads are validated and saved', async
       price: 45000,
     });
 
+    const registeredMedia = await request('/api/admin/media/register', {
+      url: 'https://test.public.blob.vercel-storage.com/mirror-hub/photo.png',
+      section: 'gallery',
+      title: 'Vercel gallery photo',
+      category: 'Nature',
+      description: 'Stored in object storage',
+      price: 20,
+    });
+    assert.equal(registeredMedia.status, 201);
+    site = await (await fetch(base + '/api/site')).json();
+    assert.equal(site.media[0].url, 'https://test.public.blob.vercel-storage.com/mirror-hub/photo.png');
+
+    const rejectedRemoteMedia = await request('/api/admin/media/register', {
+      url: 'https://example.com/photo.png',
+      section: 'gallery',
+      title: 'External image',
+      category: 'Nature',
+      description: 'Should not be accepted',
+    });
+    assert.equal(rejectedRemoteMedia.status, 400);
+
     const invalidDetails = await request('/api/admin/site', {
       galleryDetails: {
         'Sky 3.jpeg': { description: 'Sunset', price: -1 },

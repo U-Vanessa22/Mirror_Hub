@@ -2,11 +2,16 @@
   "name": "mirror-hub-web",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22 <25"
+  },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^13.5.0",
+    "@vercel/blob": "^3.0.1",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-icons": "^5.6.0",
@@ -22,6 +27,7 @@
     "start:client": "react-scripts start",
     "start:api": "node server/server.js",
     "serve": "node scripts/serve.js",
+    "migrate:vercel": "node --env-file=.env.local scripts/migrate-vercel-data.js",
     "test:booking": "node --test server/server.test.js"
   },
   "eslintConfig": {

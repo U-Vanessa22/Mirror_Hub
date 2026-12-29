@@ -7,6 +7,7 @@ import {
   photo,
   seasonLooks,
 } from '../data/content';
+import { upload as uploadBlob } from '@vercel/blob/client';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import { money } from '../context/SiteContext';
 import SectionHeading from '../components/SectionHeading';
@@ -945,8 +946,9 @@ function MediaCard({ item, db, change, busy }) {
   );
 }
 
-function Media({ db, change, busy }) {
+function Media({ db, change, busy, token }) {
   const [file, setFile] = useState(null);
+  const [uploading, setUploading] = useState(false);
   const [section, setSection] = useState('gallery');
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('Portraits');
@@ -962,6 +964,44 @@ function Media({ db, change, busy }) {
       return setErr('Choose an image up to 5 MB.');
     }
 
+    const metadata = {
+      section,
+      title,
+      category,
+      description,
+      price: price === '' ? null : Number(price),
+      collection,
+      audience,
+    };
+    if (process.env.REACT_APP_VERCEL_BLOB_UPLOAD === 'true') {
+      setUploading(true);
+      try {
+        const blob = await uploadBlob('mirror-hub/' + file.name, file, {
+          access: 'public',
+          handleUploadUrl: '/api/admin/blob-upload',
+          clientPayload: JSON.stringify({ adminToken: token }),
+        });
+        const saved = await change('media/register', {
+          ...metadata,
+          url: blob.url,
+        });
+        if (saved) {
+          setErr('');
+          setTitle('');
+          setDescription('');
+          setPrice('');
+          setFile(null);
+        } else {
+          setErr('Image uploaded, but its details were not saved. Please try again.');
+        }
+      } catch (error) {
+        setErr(error.message || 'Image upload failed. Please try again.');
+      } finally {
+        setUploading(false);
+      }
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = async () => {
       if (typeof reader.result !== 'string') {
@@ -969,13 +1009,7 @@ function Media({ db, change, busy }) {
         return;
       }
       const saved = await change('media', {
-        section,
-        title,
-        category,
-        description,
-        price: price === '' ? null : Number(price),
-        collection,
-        audience,
+        ...metadata,
         data: reader.result,
       });
       if (saved) {
@@ -1118,8 +1152,8 @@ function Media({ db, change, busy }) {
             onChange={(e) => setFile(e.target.files?.[0] || null)}
           />
         </label>
-        <button className="button" disabled={busy}>
-          Upload
+        <button className="button" disabled={busy || uploading}>
+          {uploading ? 'Uploading…' : 'Upload'}
         </button>
         {err && <p className="error">{err}</p>}
       </form>
@@ -1769,7 +1803,7 @@ export default function AdminDashboard() {
                 />
               )}
               {tab === 'Media' && (
-                <Media db={db} change={change} busy={busy} />
+                <Media db={db} change={change} busy={busy} token={token} />
               )}
               {tab === 'Stock' && (
                 <InventoryEditor
