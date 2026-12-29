@@ -33,6 +33,10 @@
 .media-details>summary::after{content:"";width:8px;height:8px;flex-shrink:0;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s}
 .media-details[open]>summary::after{transform:rotate(225deg)}
 .media-details[open]>.form{margin-top:14px}
+.token-input{position:relative}
+.token-input input{padding-right:52px}
+.token-visibility{position:absolute;top:50%;right:6px;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;transform:translateY(-50%);border:0;background:transparent;color:var(--muted)}
+.token-visibility:hover{color:var(--gold)}
 .media-origin{align-self:flex-start;padding:4px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:.72rem}
 .chat-thread-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;align-content:start}
 .chat-thread{margin:0}

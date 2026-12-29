@@ -126,6 +126,18 @@ test('about page uses the new Mirror Hub intro video',()=>{
  const {container}=render(<About onBook={()=>{}}/>);
  expect(container.querySelector('video')).toHaveAttribute('src','/Images/Mirrorhub/Intro_Mirrorhub.MOV');
 });
+test('admin token can be shown and hidden without losing its value',()=>{
+ render(<AdminDashboard/>);
+ const token=screen.getByLabelText('Administrator token');
+ fireEvent.change(token,{target:{value:'private-token'}});
+ expect(token).toHaveAttribute('type','password');
+ fireEvent.click(screen.getByRole('button',{name:'Show administrator token'}));
+ expect(token).toHaveAttribute('type','text');
+ expect(token).toHaveValue('private-token');
+ fireEvent.click(screen.getByRole('button',{name:'Hide administrator token'}));
+ expect(token).toHaveAttribute('type','password');
+ expect(token).toHaveValue('private-token');
+});
 test('stock dashboard shows every Seasons look and prefills a chosen variant',async()=>{
  const originalFetch=global.fetch;
  const site={

@@ -7,6 +7,7 @@ import {
   photo,
   seasonLooks,
 } from '../data/content';
+import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import { money } from '../context/SiteContext';
 import SectionHeading from '../components/SectionHeading';
 
@@ -1128,6 +1129,7 @@ function Media({ db, change, busy }) {
 
 export default function AdminDashboard() {
   const [token, setToken] = useState('');
+  const [tokenVisible, setTokenVisible] = useState(false);
   const [db, setDb] = useState(null);
   const [tab, setTab] = useState('Overview');
   const [date, setDate] = useState(localDay);
@@ -1270,16 +1272,35 @@ export default function AdminDashboard() {
       </SectionHeading>
       {!db ? (
         <form className="form admin-login" onSubmit={login}>
-          <label>
+          <label htmlFor="admin-token">
             Administrator token
+          </label>
+          <div className="token-input">
             <input
-              type="password"
+              id="admin-token"
+              type={tokenVisible ? 'text' : 'password'}
               value={token}
               required
               onChange={(e) => setToken(e.target.value)}
               autoComplete="off"
             />
-          </label>
+            <button
+              type="button"
+              className="token-visibility"
+              aria-label={
+                tokenVisible ? 'Hide administrator token' : 'Show administrator token'
+              }
+              aria-pressed={tokenVisible}
+              title={tokenVisible ? 'Hide token' : 'Show token'}
+              onClick={() => setTokenVisible((visible) => !visible)}
+            >
+              {tokenVisible ? (
+                <FaEyeSlash aria-hidden="true" />
+              ) : (
+                <FaEye aria-hidden="true" />
+              )}
+            </button>
+          </div>
           <button className="button" disabled={busy}>
             Unlock dashboard
           </button>
