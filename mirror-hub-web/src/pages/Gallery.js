@@ -24,8 +24,8 @@ export default function Gallery({ onBook }) {
       .map((x) => ({
         ...x,
         key: x.url,
-        ...site.galleryDetails?.[x.url],
         category: x.category || 'Creative',
+        ...site.galleryDetails?.[x.url],
       })),
   ];
   const [params, setParams] = useSearchParams();

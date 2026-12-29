@@ -1,5 +1,12 @@
-import { useState, useEffect, useCallback } from 'react';
-import { api, localDay, packages, gallery, photo } from '../data/content';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import {
+  api,
+  localDay,
+  packages,
+  gallery,
+  photo,
+  seasonLooks,
+} from '../data/content';
 import { money } from '../context/SiteContext';
 import SectionHeading from '../components/SectionHeading';
 
@@ -34,6 +41,50 @@ const blankPlace = {
   stay: '',
   price: null,
 };
+const mirrorHubImages = [
+  'Bof.jpeg',
+  'Buildings.jpeg',
+  'Car.jpeg',
+  'Fanta.jpeg',
+  'IMG_0538.JPG.jpeg',
+  'IMG_2760.PNG',
+  'IMG_2761.PNG',
+  'IMG_2762.PNG',
+  'IMG_2763.PNG',
+  'IMG_2764.PNG',
+  'IMG_3750.JPG.jpeg',
+  'Mountains.jpeg',
+  'Rain.jpeg',
+  'Sis.jpeg',
+  'Sky 2.jpeg',
+  'Sky 3.jpeg',
+  'Sky$Building.jpeg',
+  'Sky1.jpeg',
+  'Swamps.jpeg',
+];
+const galleryDetailsByFile = Object.fromEntries(
+  gallery.map(([file, title, category, description, price]) => [
+    file,
+    { title, category, description, price },
+  ])
+);
+const bundledMedia = [
+  ...mirrorHubImages.map((file) => {
+    const details = galleryDetailsByFile[file];
+    return {
+      url: photo(file),
+      title:
+        details?.title ||
+        file.replace(/\.(?:JPG\.)?(?:jpeg|jpg|png)$/i, ''),
+      section: 'Mirror Hub',
+      detailKey: file,
+      category: details?.category,
+      description: details?.description || '',
+      price: details?.price ?? null,
+      bundled: true,
+    };
+  }),
+];
 
 function SiteEditor({ site, save, mode, busy }) {
   const [draft, setDraft] = useState(site);
@@ -74,6 +125,7 @@ function SiteEditor({ site, save, mode, busy }) {
         },
       },
     }));
+  const hasUnsavedChanges = JSON.stringify(draft) !== JSON.stringify(site);
 
   return (
     <form
@@ -118,126 +170,130 @@ function SiteEditor({ site, save, mode, busy }) {
             Gallery prices are illustrative USD amounts. Leave a
             description or price blank to request a custom quote.
           </p>
-          {galleryItems.map((item) => {
-            const details = draft.galleryDetails?.[item.key] || {};
-            return (
-              <div className="admin-sub" key={item.key}>
-                <h3>{item.title}</h3>
-                <p className="fine">{item.category}</p>
-                {item.key.includes('/') ? (
-                  <img
-                    className="admin-photo-preview"
-                    src={item.url}
-                    alt={item.title}
-                  />
-                ) : (
-                  <img
-                    className="admin-photo-preview"
-                    src={photo(item.key)}
-                    alt={item.title}
-                  />
-                )}
+          <div className="admin-card-grid">
+            {galleryItems.map((item) => {
+              const details = draft.galleryDetails?.[item.key] || {};
+              return (
+                <div className="admin-sub" key={item.key}>
+                  <h3>{item.title}</h3>
+                  <p className="fine">{item.category}</p>
+                  {item.key.includes('/') ? (
+                    <img
+                      className="admin-photo-preview"
+                      src={item.url}
+                      alt={item.title}
+                    />
+                  ) : (
+                    <img
+                      className="admin-photo-preview"
+                      src={photo(item.key)}
+                      alt={item.title}
+                    />
+                  )}
+                  <label>
+                    Description
+                    <textarea
+                      rows={2}
+                      maxLength={500}
+                      value={details.description ?? item.description ?? ''}
+                      onChange={(e) =>
+                        setGalleryDetail(
+                          item.key,
+                          'description',
+                          e.target.value
+                        )
+                      }
+                    />
+                  </label>
+                  <label>
+                    Illustrative price (USD)
+                    <input
+                      type="number"
+                      min="0"
+                      max="100000000"
+                      value={
+                        details.price !== undefined
+                          ? details.price ?? ''
+                          : item.price ?? ''
+                      }
+                      onChange={(e) =>
+                        setGalleryDetail(
+                          item.key,
+                          'price',
+                          e.target.value === '' ? null : Number(e.target.value)
+                        )
+                      }
+                    />
+                  </label>
+                </div>
+              );
+            })}
+          </div>
+          <div className="admin-card-grid">
+            {packages.map((p) => (
+              <div key={p.name} className="admin-sub">
+                <h3>{p.name}</h3>
                 <label>
-                  Description
-                  <textarea
-                    rows={2}
-                    maxLength={500}
-                    value={details.description ?? item.description ?? ''}
-                    onChange={(e) =>
-                      setGalleryDetail(
-                        item.key,
-                        'description',
-                        e.target.value
-                      )
-                    }
-                  />
-                </label>
-                <label>
-                  Illustrative price (USD)
+                  Price (RWF)
                   <input
                     type="number"
                     min="0"
                     max="100000000"
-                    value={
-                      details.price !== undefined
-                        ? details.price ?? ''
-                        : item.price ?? ''
-                    }
+                    required
+                    value={draft.prices[p.name]}
                     onChange={(e) =>
-                      setGalleryDetail(
-                        item.key,
-                        'price',
-                        e.target.value === '' ? null : Number(e.target.value)
-                      )
+                      setDraft((d) => ({
+                        ...d,
+                        prices: {
+                          ...d.prices,
+                          [p.name]: Number(e.target.value),
+                        },
+                      }))
+                    }
+                  />
+                </label>
+                <label>
+                  Package subtitle
+                  <input
+                    value={draft.packageDetails[p.name]?.tag ?? p.tag}
+                    onChange={(e) =>
+                      setDraft((d) => ({
+                        ...d,
+                        packageDetails: {
+                          ...d.packageDetails,
+                          [p.name]: {
+                            items: d.packageDetails[p.name]?.items || p.items,
+                            tag: e.target.value,
+                          },
+                        },
+                      }))
+                    }
+                  />
+                </label>
+                <label>
+                  Included items (one per line)
+                  <textarea
+                    rows={5}
+                    value={(draft.packageDetails[p.name]?.items || p.items).join(
+                      '\n'
+                    )}
+                    onChange={(e) =>
+                      setDraft((d) => ({
+                        ...d,
+                        packageDetails: {
+                          ...d.packageDetails,
+                          [p.name]: {
+                            tag: d.packageDetails[p.name]?.tag ?? p.tag,
+                            items: e.target.value.split('\n'),
+                          },
+                        },
+                      }))
                     }
                   />
                 </label>
               </div>
-            );
-          })}
-          {packages.map((p) => (
-            <div key={p.name} className="admin-sub">
-              <h3>{p.name}</h3>
-              <label>
-                Price (RWF)
-                <input
-                  type="number"
-                  min="0"
-                  max="100000000"
-                  required
-                  value={draft.prices[p.name]}
-                  onChange={(e) =>
-                    setDraft((d) => ({
-                      ...d,
-                      prices: {
-                        ...d.prices,
-                        [p.name]: Number(e.target.value),
-                      },
-                    }))
-                  }
-                />
-              </label>
-              <label>
-                Package subtitle
-                <input
-                  value={draft.packageDetails[p.name]?.tag ?? p.tag}
-                  onChange={(e) =>
-                    setDraft((d) => ({
-                      ...d,
-                      packageDetails: {
-                        ...d.packageDetails,
-                        [p.name]: {
-                          items: d.packageDetails[p.name]?.items || p.items,
-                          tag: e.target.value,
-                        },
-                      },
-                    }))
-                  }
-                />
-              </label>
-              <label>
-                Included items (one per line)
-                <textarea
-                  rows={5}
-                  value={(draft.packageDetails[p.name]?.items || p.items).join(
-                    '\n'
-                  )}
-                  onChange={(e) =>
-                    setDraft((d) => ({
-                      ...d,
-                      packageDetails: {
-                        ...d.packageDetails,
-                        [p.name]: {
-                          tag: d.packageDetails[p.name]?.tag ?? p.tag,
-                          items: e.target.value.split('\n'),
-                        },
-                      },
-                    }))
-                  }
-                />
-              </label>
-            </div>
-          ))}
+            ))}
+          </div>
           <label className="check-row">
             <input
               type="checkbox"
@@ -255,74 +311,76 @@ function SiteEditor({ site, save, mode, busy }) {
       ) : mode === 'Destinations' ? (
         <>
           <h2>Travel destinations</h2>
-          {draft.places.map((p, i) => (
-            <div className="admin-sub form" key={i}>
-              {['name', 'region', 'category', 'destination', 'stay'].map(
-                (k) => (
-                  <label key={k}>
-                    {k}
-                    <input
-                      required
-                      value={p[k]}
-                      onChange={(e) => setPlace(i, k, e.target.value)}
-                    />
-                  </label>
-                )
-              )}
-              <label>
-                Description
-                <textarea
-                  required
-                  value={p.description}
-                  onChange={(e) => setPlace(i, 'description', e.target.value)}
-                />
-              </label>
-              <label>
-                Indicative nightly accommodation price (RWF; blank = check
-                rates)
-                <input
-                  type="number"
-                  min="0"
-                  value={p.price ?? ''}
-                  onChange={(e) =>
-                    setPlace(
-                      i,
-                      'price',
-                      e.target.value === '' ? null : Number(e.target.value)
-                    )
+          <div className="admin-destination-grid">
+            {draft.places.map((p, i) => (
+              <div className="admin-sub form" key={i}>
+                {['name', 'region', 'category', 'destination', 'stay'].map(
+                  (k) => (
+                    <label key={k}>
+                      {k}
+                      <input
+                        required
+                        value={p[k]}
+                        onChange={(e) => setPlace(i, k, e.target.value)}
+                      />
+                    </label>
+                  )
+                )}
+                <label>
+                  Description
+                  <textarea
+                    required
+                    value={p.description}
+                    onChange={(e) => setPlace(i, 'description', e.target.value)}
+                  />
+                </label>
+                <label>
+                  Indicative nightly accommodation price (RWF; blank = check
+                  rates)
+                  <input
+                    type="number"
+                    min="0"
+                    value={p.price ?? ''}
+                    onChange={(e) =>
+                      setPlace(
+                        i,
+                        'price',
+                        e.target.value === '' ? null : Number(e.target.value)
+                      )
+                    }
+                  />
+                </label>
+                <label>
+                  Destination photo
+                  <select
+                    value={p.image || ''}
+                    onChange={(e) => setPlace(i, 'image', e.target.value)}
+                  >
+                    <option value="">Default illustrative landscape</option>
+                    {draft.media
+                      .filter((m) => m.section === 'maps')
+                      .map((m) => (
+                        <option key={m.url} value={m.url}>
+                          {m.title}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+                <button
+                  type="button"
+                  className="ghost"
+                  onClick={() =>
+                    setDraft((d) => ({
+                      ...d,
+                      places: d.places.filter((_, j) => i !== j),
+                    }))
                   }
-                />
-              </label>
-              <label>
-                Destination photo
-                <select
-                  value={p.image || ''}
-                  onChange={(e) => setPlace(i, 'image', e.target.value)}
                 >
-                  <option value="">Default illustrative landscape</option>
-                  {draft.media
-                    .filter((m) => m.section === 'maps')
-                    .map((m) => (
-                      <option key={m.url} value={m.url}>
-                        {m.title}
-                      </option>
-                    ))}
-                </select>
-              </label>
-              <button
-                type="button"
-                className="ghost"
-                onClick={() =>
-                  setDraft((d) => ({
-                    ...d,
-                    places: d.places.filter((_, j) => i !== j),
-                  }))
-                }
-              >
-                Remove destination
-              </button>
-            </div>
-          ))}
+                  Remove destination
+                </button>
+              </div>
+            ))}
+          </div>
           <button
             type="button"
             className="ghost"
@@ -413,12 +471,16 @@ function SiteEditor({ site, save, mode, busy }) {
       <button className="button" disabled={busy}>
         Save changes
       </button>
+      {hasUnsavedChanges && (
+        <p className="fine">You have unsaved changes. Save before leaving this tab.</p>
+      )}
     </form>
   );
 }
 
-function InventoryEditor({ inventory = [], save, busy }) {
+function InventoryEditor({ inventory = [], looks = [], save, busy }) {
   const [items, setItems] = useState(inventory);
+  const formRef = useRef(null);
   const [draft, setDraft] = useState({
     outfit: '',
     collection: 'casual',
@@ -435,6 +497,7 @@ function InventoryEditor({ inventory = [], save, busy }) {
       )
     );
   const totalUnits = items.reduce((sum, item) => sum + item.quantity, 0);
+  const hasUnsavedChanges = JSON.stringify(items) !== JSON.stringify(inventory);
 
   return (
     <div className="admin-panel">
@@ -457,7 +520,70 @@ function InventoryEditor({ inventory = [], save, busy }) {
         Each row tracks one outfit, size, and colour combination. Enter the
         physical count you have; prices are optional sample USD amounts.
       </p>
+      {hasUnsavedChanges && (
+        <p className="notice">
+          Stock changes are not saved yet. Click “Save stock changes” before
+          leaving this tab.
+        </p>
+      )}
+      <h3>Seasons clothing looks</h3>
+      <p className="fine">
+        All dresses and suits from Seasons appear here. Add a size, colour, and
+        quantity variant to track actual stock; photos do not imply inventory.
+      </p>
+      {looks.length ? (
+        <div className="admin-card-grid stock-card-grid stock-look-grid">
+          {looks.map((look) => {
+            const variants = items.filter(
+              (item) =>
+                item.outfit === look.title &&
+                item.collection === look.collection &&
+                item.audience === look.audience
+            );
+            const units = variants.reduce(
+              (total, variant) => total + variant.quantity,
+              0
+            );
+            return (
+              <article className="admin-sub" key={look.url}>
+                <img src={look.url} alt={look.title} loading="lazy" />
+                <h3>{look.title}</h3>
+                <p className="fine">
+                  {look.collection} · {look.audience}
+                </p>
+                <p className="fine">
+                  {variants.length
+                    ? `${variants.length} variant${variants.length === 1 ? '' : 's'} · ${units} unit${units === 1 ? '' : 's'} tracked`
+                    : 'No stock variants tracked yet'}
+                </p>
+                <button
+                  type="button"
+                  className="ghost"
+                  onClick={() => {
+                    setDraft((current) => ({
+                      ...current,
+                      outfit: look.title,
+                      collection: look.collection,
+                      audience: look.audience,
+                    }));
+                    formRef.current?.scrollIntoView?.({
+                      behavior: 'smooth',
+                      block: 'center',
+                    });
+                  }}
+                >
+                  Add stock variant
+                </button>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <p className="notice">No Seasons clothing photos are available.</p>
+      )}
       <form
+        id="stock-variant-form"
+        ref={formRef}
         className="form admin-sub"
         onSubmit={(event) => {
           event.preventDefault();
@@ -490,15 +616,33 @@ function InventoryEditor({ inventory = [], save, busy }) {
           <input
             required
             maxLength={120}
+            list="stock-outfits"
             value={draft.outfit}
-            onChange={(event) =>
+            onChange={(event) => {
+              const outfit = event.target.value;
+              const look = looks.find((item) => item.title === outfit);
               setDraft((current) => ({
                 ...current,
-                outfit: event.target.value,
-              }))
-            }
+                outfit,
+                ...(look
+                  ? {
+                      collection: look.collection,
+                      audience: look.audience,
+                    }
+                  : {}),
+              }));
+            }}
           />
         </label>
+        <datalist id="stock-outfits">
+          {looks.map((look) => (
+            <option
+              key={look.url}
+              value={look.title}
+              label={look.collection + ' · ' + look.audience}
+            />
+          ))}
+        </datalist>
         <div className="fields">
           <label>
             Collection
@@ -590,7 +734,7 @@ function InventoryEditor({ inventory = [], save, busy }) {
         <button className="ghost">Add variant</button>
       </form>
       {items.length ? (
-        <div className="stock-list">
+        <div className="admin-card-grid stock-list stock-card-grid">
           {items.map((item) => (
             <div
               className="admin-sub stock-item"
@@ -697,6 +841,109 @@ function InventoryEditor({ inventory = [], save, busy }) {
   );
 }
 
+function MediaCard({ item, db, change, busy }) {
+  const [title, setTitle] = useState(item.title);
+  const [category, setCategory] = useState(item.category || '');
+  const [description, setDescription] = useState(item.description || '');
+  const [price, setPrice] = useState(
+    item.price == null ? '' : String(item.price)
+  );
+  const [saveError, setSaveError] = useState('');
+
+  async function saveDetails() {
+    const saved = await change('site', {
+      galleryDetails: {
+        ...db.site.galleryDetails,
+        [item.detailKey]: {
+          title,
+          ...(category ? { category } : {}),
+          description,
+          price: price === '' ? null : Number(price),
+        },
+      },
+    });
+    setSaveError(saved ? '' : 'Details were not saved. Please try again.');
+  }
+
+  return (
+    <article>
+      <img src={item.url} alt={title} loading="lazy" />
+      <p>
+        {title} · {item.section}
+      </p>
+      {item.bundled ? (
+        <span className="media-origin">Built in</span>
+      ) : (
+        <button
+          className="ghost"
+          disabled={busy}
+          onClick={() => change('media/remove', { url: item.url })}
+        >
+          Unpublish
+        </button>
+      )}
+      {item.detailKey && (
+        <details className="media-details">
+          <summary>Edit photo details</summary>
+          <div className="form">
+            <label>
+              Title
+              <input
+                maxLength={120}
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+              />
+            </label>
+            {category && (
+              <label>
+                Category
+                <select
+                  value={category}
+                  onChange={(event) => setCategory(event.target.value)}
+                >
+                  {['Nature', 'Portraits', 'Architecture', 'Creative'].map(
+                    (option) => (
+                      <option key={option}>{option}</option>
+                    )
+                  )}
+                </select>
+              </label>
+            )}
+            <label>
+              Description
+              <textarea
+                rows={3}
+                maxLength={500}
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+              />
+            </label>
+            <label>
+              Illustrative price (USD; blank = ask for a quote)
+              <input
+                type="number"
+                min="0"
+                max="100000000"
+                value={price}
+                onChange={(event) => setPrice(event.target.value)}
+              />
+            </label>
+            <button
+              type="button"
+              className="ghost"
+              disabled={busy}
+              onClick={saveDetails}
+            >
+              Save photo details
+            </button>
+            {saveError && <p className="error">{saveError}</p>}
+          </div>
+        </details>
+      )}
+    </article>
+  );
+}
+
 function Media({ db, change, busy }) {
   const [file, setFile] = useState(null);
   const [section, setSection] = useState('gallery');
@@ -744,8 +991,41 @@ function Media({ db, change, busy }) {
     reader.readAsDataURL(file);
   }
 
+  const mediaItems = [
+    ...bundledMedia.map((item) => ({
+      ...item,
+      ...db.site.galleryDetails?.[item.detailKey],
+    })),
+    ...db.site.media.map((item) => ({
+      ...item,
+      bundled: false,
+      ...(item.section === 'gallery'
+        ? {
+            detailKey: item.url,
+            ...db.site.galleryDetails?.[item.url],
+          }
+        : {}),
+    })),
+  ];
+
   return (
     <div className="admin-panel">
+      <h2>Images on the site</h2>
+      <p className="fine">
+        Built-in Mirror Hub photos are part of the site. Uploaded images can be
+        unpublished here.
+      </p>
+      <div className="admin-media">
+        {mediaItems.map((item) => (
+          <MediaCard
+            key={item.url}
+            item={item}
+            db={db}
+            change={change}
+            busy={busy}
+          />
+        ))}
+      </div>
       <h2>Upload photography</h2>
       <form className="form" onSubmit={upload}>
         <label>
@@ -842,23 +1122,6 @@ function Media({ db, change, busy }) {
         </button>
         {err && <p className="error">{err}</p>}
       </form>
-      <div className="admin-media">
-        {db.site.media.map((m) => (
-          <article key={m.url}>
-            <img src={m.url} alt={m.title} />
-            <p>
-              {m.title} · {m.section}
-            </p>
-            <button
-              className="ghost"
-              disabled={busy}
-              onClick={() => change('media/remove', { url: m.url })}
-            >
-              Unpublish
-            </button>
-          </article>
-        ))}
-      </div>
     </div>
   );
 }
@@ -883,9 +1146,16 @@ export default function AdminDashboard() {
     [token]
   );
   const logged = !!db;
+  const editing = [
+    'Content & prices',
+    'Media',
+    'Stock',
+    'Destinations',
+    'Settings',
+  ].includes(tab);
 
   useEffect(() => {
-    if (!logged) return;
+    if (!logged || editing) return;
     const t = setInterval(
       () =>
         load()
@@ -894,7 +1164,7 @@ export default function AdminDashboard() {
       5000
     );
     return () => clearInterval(t);
-  }, [logged, load]);
+  }, [logged, load, editing]);
 
   async function login(e) {
     e.preventDefault();
@@ -1017,7 +1287,10 @@ export default function AdminDashboard() {
       ) : (
         <>
           <div className="admin-top">
-            <span className="eyebrow">● Connected · refreshes every 5 seconds</span>
+            <span className="eyebrow">
+              ● Connected ·{' '}
+              {editing ? 'live refresh paused while editing' : 'refreshes every 5 seconds'}
+            </span>
             <button
               className="ghost"
               onClick={() => {
@@ -1052,7 +1325,7 @@ export default function AdminDashboard() {
                 </p>
               )}
               {tab === 'Overview' && (
-                <>
+                <section className="admin-overview">
                   <div className="values-grid admin-stats">
                     {[
                       ['Bookings', db.bookings.length],
@@ -1085,61 +1358,79 @@ export default function AdminDashboard() {
                       </article>
                     ))}
                   </div>
-                  <div className="admin-panel">
-                    <h2>Website visits</h2>
-                    <p className="fine">
-                      Anonymous page views, not unique visitors · last 14
-                      recorded days.
-                    </p>
-                    {views.length ? (
-                      views.map(([day, v]) => (
-                        <div className="chart-row" key={day}>
-                          <span>{day}</span>
-                          <div className="chart-track">
-                            <div
-                              style={{
-                                width: (count(v) / maxViews) * 100 + '%',
-                              }}
-                            />
-                          </div>
-                          <strong>{count(v)}</strong>
-                        </div>
-                      ))
-                    ) : (
-                      <p>No page views recorded yet.</p>
-                    )}
-                  </div>
-                  <div className="admin-panel">
-                    <h2>Paid sales by order date</h2>
-                    {salesDays.length ? (
-                      salesDays.map(([d, v]) => (
-                        <div className="chart-row sales-row" key={d}>
-                          <span>{d}</span>
-                          <div className="chart-track">
-                            <div
-                              style={{ width: (v / maxSales) * 100 + '%' }}
-                            />
-                          </div>
-                          <strong>{money(v)}</strong>
-                        </div>
-                      ))
-                    ) : (
-                      <p>No verified paid orders recorded.</p>
-                    )}
-                    <h2>Orders &amp; reservations</h2>
-                    {['pending', 'confirmed', 'cancelled'].map((s) => (
-                      <p key={s}>
-                        {s}: {db.bookings.filter((b) => b.status === s).length}{' '}
-                        bookings ·{' '}
-                        {db.orders.filter((o) => o.status === s).length} orders
+                  <div className="overview-panels">
+                    <div className="admin-panel">
+                      <h2>Website visits</h2>
+                      <p className="fine">
+                        Anonymous page views, not unique visitors · last 14
+                        recorded days.
                       </p>
-                    ))}
-                    <p>
-                      Paid orders:{' '}
-                      {db.orders.filter((o) => o.status === 'paid').length}
-                    </p>
+                      {views.length ? (
+                        views.map(([day, v]) => (
+                          <div className="chart-row" key={day}>
+                            <span>{day}</span>
+                            <div className="chart-track">
+                              <div
+                                style={{
+                                  width: (count(v) / maxViews) * 100 + '%',
+                                }}
+                              />
+                            </div>
+                            <strong>{count(v)}</strong>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="overview-empty">
+                          No page views recorded yet.
+                        </div>
+                      )}
+                    </div>
+                    <div className="admin-panel">
+                      <h2>Paid sales by order date</h2>
+                      {salesDays.length ? (
+                        salesDays.map(([d, v]) => (
+                          <div className="chart-row sales-row" key={d}>
+                            <span>{d}</span>
+                            <div className="chart-track">
+                              <div
+                                style={{ width: (v / maxSales) * 100 + '%' }}
+                              />
+                            </div>
+                            <strong>{money(v)}</strong>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="overview-empty">
+                          No verified paid orders yet. Mark an order as paid
+                          after confirming payment to see sales here.
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </>
+                  <div className="admin-panel overview-summary">
+                    <h2>Orders &amp; reservations</h2>
+                    <div className="overview-status-grid">
+                      {['pending', 'confirmed', 'cancelled'].map((status) => (
+                        <article className="overview-status-card" key={status}>
+                          <span>{status}</span>
+                          <strong>
+                            {db.bookings.filter((b) => b.status === status)
+                              .length}{' '}
+                            bookings ·{' '}
+                            {db.orders.filter((o) => o.status === status).length}{' '}
+                            orders
+                          </strong>
+                        </article>
+                      ))}
+                      <article className="overview-status-card">
+                        <span>Paid orders</span>
+                        <strong>
+                          {db.orders.filter((o) => o.status === 'paid').length}
+                        </strong>
+                      </article>
+                    </div>
+                  </div>
+                </section>
               )}
               {tab === 'Bookings' && (
                 <>
@@ -1195,77 +1486,72 @@ export default function AdminDashboard() {
                         .join(' · ') || 'None'}
                     </p>
                   </div>
-                  <div className="table-wrap">
-                    <table>
-                      <thead>
-                        <tr>
-                          {[
-                            'Reference',
-                            'Customer',
-                            'Experience',
-                            'Appointment',
-                            'Status',
-                            'Actions',
-                          ].map((x) => (
-                            <th key={x}>{x}</th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {db.bookings
-                          .slice()
-                          .reverse()
-                          .map((b) => (
-                            <tr key={b.reference}>
-                              <td>{b.reference}</td>
-                              <td>
-                                {b.name}
-                                <br />
-                                {b.contact}
-                                <br />
-                                {b.notes}
-                              </td>
-                              <td>{b.service}</td>
-                              <td>
-                                {b.date} {b.time}
-                              </td>
-                              <td>
-                                {b.status}
-                                <br />
-                                <small>
-                                  Email: {b.emailStatus || 'not tracked'}
-                                </small>
-                              </td>
-                              <td>
-                                <button
-                                  className="ghost"
-                                  disabled={busy || b.status !== 'pending'}
-                                  onClick={() =>
-                                    change('status', {
-                                      reference: b.reference,
-                                      status: 'confirmed',
-                                    })
-                                  }
-                                >
-                                  Confirm
-                                </button>
-                                <button
-                                  className="ghost"
-                                  disabled={busy || b.status === 'cancelled'}
-                                  onClick={() =>
-                                    change('status', {
-                                      reference: b.reference,
-                                      status: 'cancelled',
-                                    })
-                                  }
-                                >
-                                  Cancel
-                                </button>
-                              </td>
-                            </tr>
-                          ))}
-                      </tbody>
-                    </table>
+                  <div className="admin-card-grid">
+                    {db.bookings
+                      .slice()
+                      .reverse()
+                      .map((b) => (
+                        <article
+                          className="admin-sub booking-card"
+                          key={b.reference}
+                        >
+                          <div className="booking-card-heading">
+                            <h3>{b.reference}</h3>
+                            <span className="booking-status">{b.status}</span>
+                          </div>
+                          <p>
+                            <strong>Customer</strong>
+                            <br />
+                            {b.name} · {b.contact}
+                          </p>
+                          <p>
+                            <strong>Experience</strong>
+                            <br />
+                            {b.service}
+                          </p>
+                          <p>
+                            <strong>Appointment</strong>
+                            <br />
+                            {b.date} · {b.time}
+                          </p>
+                          {b.notes && (
+                            <p className="preserve">
+                              <strong>Notes</strong>
+                              <br />
+                              {b.notes}
+                            </p>
+                          )}
+                          <p className="fine">
+                            Email: {b.emailStatus || 'not tracked'}
+                          </p>
+                          <div className="actions">
+                            <button
+                              className="ghost"
+                              disabled={busy || b.status !== 'pending'}
+                              onClick={() =>
+                                change('status', {
+                                  reference: b.reference,
+                                  status: 'confirmed',
+                                })
+                              }
+                            >
+                              Confirm
+                            </button>
+                            <button
+                              className="ghost"
+                              disabled={busy || b.status === 'cancelled'}
+                              onClick={() =>
+                                change('status', {
+                                  reference: b.reference,
+                                  status: 'cancelled',
+                                })
+                              }
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </article>
+                      ))}
                     {!db.bookings.length && <p>No reservations yet.</p>}
                   </div>
                 </>
@@ -1273,52 +1559,54 @@ export default function AdminDashboard() {
               {tab === 'Orders' && (
                 <div className="admin-panel">
                   <h2>Order requests</h2>
-                  {db.orders
-                    .slice()
-                    .reverse()
-                    .map((o) => (
-                      <article className="admin-sub" key={o.id}>
-                        <h3>
-                          {o.id} · {money(o.total)}
-                        </h3>
-                        <p>
-                          {o.name} · {o.contact}
-                        </p>
-                        <p>
-                          {o.items
-                            .map((i) => i.name + ' ' + money(i.price))
-                            .join(' · ')}
-                        </p>
-                        <label>
-                          Status
-                          <select
-                            disabled={busy}
-                            value={o.status}
-                            onChange={(e) =>
-                              change('order', {
-                                id: o.id,
-                                status: e.target.value,
-                              })
-                            }
-                          >
-                            {[
-                              'pending',
-                              'confirmed',
-                              'paid',
-                              'cancelled',
-                            ].map((s) => (
-                              <option key={s}>{s}</option>
-                            ))}
-                          </select>
-                        </label>
-                        <p className="fine">
-                          Email notification: {o.emailStatus || 'not tracked'}
-                        </p>
-                        <p className="fine">
-                          Mark paid only after independently verifying payment.
-                        </p>
-                      </article>
-                    ))}
+                  <div className="admin-card-grid">
+                    {db.orders
+                      .slice()
+                      .reverse()
+                      .map((o) => (
+                        <article className="admin-sub" key={o.id}>
+                          <h3>
+                            {o.id} · {money(o.total)}
+                          </h3>
+                          <p>
+                            {o.name} · {o.contact}
+                          </p>
+                          <p>
+                            {o.items
+                              .map((i) => i.name + ' ' + money(i.price))
+                              .join(' · ')}
+                          </p>
+                          <label>
+                            Status
+                            <select
+                              disabled={busy}
+                              value={o.status}
+                              onChange={(e) =>
+                                change('order', {
+                                  id: o.id,
+                                  status: e.target.value,
+                                })
+                              }
+                            >
+                              {[
+                                'pending',
+                                'confirmed',
+                                'paid',
+                                'cancelled',
+                              ].map((s) => (
+                                <option key={s}>{s}</option>
+                              ))}
+                            </select>
+                          </label>
+                          <p className="fine">
+                            Email notification: {o.emailStatus || 'not tracked'}
+                          </p>
+                          <p className="fine">
+                            Mark paid only after independently verifying payment.
+                          </p>
+                        </article>
+                      ))}
+                  </div>
                   {!db.orders.length && <p>No orders yet.</p>}
                 </div>
               )}
@@ -1334,54 +1622,58 @@ export default function AdminDashboard() {
                   >
                     Mark all read
                   </button>
-                  {notifications.map((n) => (
-                    <article className="admin-sub" key={n.id}>
-                      <strong>
-                        {!db.seen.includes(n.id) && '● '}
-                        {n.label}
-                      </strong>
-                      <p>{n.detail}</p>
-                      <small>{new Date(n.at).toLocaleString()}</small>
-                    </article>
-                  ))}
+                  <div className="admin-card-grid">
+                    {notifications.map((n) => (
+                      <article className="admin-sub" key={n.id}>
+                        <strong>
+                          {!db.seen.includes(n.id) && '● '}
+                          {n.label}
+                        </strong>
+                        <p>{n.detail}</p>
+                        <small>{new Date(n.at).toLocaleString()}</small>
+                      </article>
+                    ))}
+                  </div>
                 </div>
               )}
               {tab === 'Messages' && (
                 <>
                   <div className="admin-panel">
                     <h2>Contact inbox</h2>
-                    {db.contacts
-                      .slice()
-                      .reverse()
-                      .map((c) => (
-                        <article key={c.id} className="admin-sub">
-                          <h3>{c.subject}</h3>
-                          <p>
-                            {c.name} · {c.email}
-                          </p>
-                          <p className="preserve">{c.message}</p>
-                          <p className="fine">
-                            Email forwarding: {c.emailStatus}
-                          </p>
-                          <a
-                            className="ghost"
-                            href={
-                              'mailto:' +
-                              c.email +
-                              '?subject=' +
-                              encodeURIComponent('Re: ' + c.subject)
-                            }
-                          >
-                            Reply by email
-                          </a>
-                        </article>
-                      ))}
+                    <div className="admin-card-grid">
+                      {db.contacts
+                        .slice()
+                        .reverse()
+                        .map((c) => (
+                          <article key={c.id} className="admin-sub">
+                            <h3>{c.subject}</h3>
+                            <p>
+                              {c.name} · {c.email}
+                            </p>
+                            <p className="preserve">{c.message}</p>
+                            <p className="fine">
+                              Email forwarding: {c.emailStatus}
+                            </p>
+                            <a
+                              className="ghost"
+                              href={
+                                'mailto:' +
+                                c.email +
+                                '?subject=' +
+                                encodeURIComponent('Re: ' + c.subject)
+                              }
+                            >
+                              Reply by email
+                            </a>
+                          </article>
+                        ))}
+                    </div>
                     {!db.contacts.length && <p>No contact messages yet.</p>}
                   </div>
                   <div className="admin-panel">
                     <h2>Website chat</h2>
                     <div className="fields">
-                      <div>
+                      <div className="chat-thread-list">
                         {chats.map((c) => (
                           <button
                             className="ghost chat-thread"
@@ -1462,6 +1754,15 @@ export default function AdminDashboard() {
                 <InventoryEditor
                   key={'stock-' + revision}
                   inventory={db.site.inventory || []}
+                  looks={[
+                    ...seasonLooks,
+                    ...db.site.media.filter(
+                      (item) =>
+                        item.section === 'seasons' &&
+                        item.collection &&
+                        item.audience
+                    ),
+                  ]}
                   busy={busy}
                   save={(inventory) => change('inventory', { inventory })}
                 />

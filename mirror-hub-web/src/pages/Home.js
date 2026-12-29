@@ -49,10 +49,10 @@ export default function Home({ onBook }) {
             </button>
           </div>
         </div>
-        <div className="hero-index">
+        {/*<div className="hero-index">
           <span>01 / THE MIRROR HUB EXPERIENCE</span>
           <span>Scroll to discover ↓</span>
-        </div>
+        </div> */}
       </section>
 
       <section className="section intro">

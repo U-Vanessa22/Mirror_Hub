@@ -13,6 +13,7 @@ import {
 import SectionHeading from '../components/SectionHeading';
 import Dialog from '../components/Dialog';
 import { useSite, money } from '../context/SiteContext';
+import { destinationImages, mapPhoto } from '../data/content';
 
 const search = (q) =>
   'https://www.google.com/maps/search/?api=1&query=' +
@@ -44,24 +45,6 @@ const alternatives = {
     ['Rusizi trail end', 'Rusizi, Rwanda'],
   ],
 };
-const destinationImages = {
-  'Volcanoes National Park': ['Vol.jpg.jpeg', 'Volca.jpg.jpeg'],
-  Kigali: ['city.jpg.jpeg', 'radisson.jpg.jpeg'],
-  'Akagera National Park': ['Akager.jpg.jpeg'],
-  'Nyungwe National Park': [
-    'Akag.jpg.jpeg',
-    'Nyu.jpg.jpeg',
-    'Nyungwe.jpg.jpeg',
-  ],
-  'Lake Kivu': ['kivu.jpg.jpeg'],
-  'King’s Palace Museum': ['Ki.jpg.jpeg', 'Kings.jpeg', 'palace.jpg.jpeg'],
-  'Ethnographic Museum': ['Muse.jpg.jpeg', 'Museum.jpg.jpeg'],
-  'Twin Lakes': ['Twin lakes.jpg.jpeg', 'Twin.png'],
-  'Congo Nile Trail': ['Congo.jpg.jpeg', 'Congo-Nile-Trail-Map.jpg.jpeg'],
-};
-const mapImage = (filename) =>
-  process.env.PUBLIC_URL + '/Images/Mirror-Map/' + encodeURIComponent(filename);
-
 function DestinationArtwork({ place }) {
   const [activeImage, setActiveImage] = useState(0);
   const images = destinationImages[place.name] || [];
@@ -96,7 +79,7 @@ function DestinationArtwork({ place }) {
               (index === activeImage ? ' destination-artwork-active' : '')
             }
             key={image}
-            src={mapImage(image)}
+            src={mapPhoto(image)}
             alt=""
             loading="lazy"
           />

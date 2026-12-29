@@ -29,12 +29,19 @@ test('gallery details and tagged Seasons uploads are validated and saved', async
   try {
     const savedSite = await request('/api/admin/site', {
       galleryDetails: {
-        'Sky 3.jpeg': { description: 'Sunset over the lake', price: 45000 },
+        'Sky 3.jpeg': {
+          title: 'Lake at sunset',
+          category: 'Nature',
+          description: 'Sunset over the lake',
+          price: 45000,
+        },
       },
     });
     assert.equal(savedSite.status, 200);
     let site = await (await fetch(base + '/api/site')).json();
     assert.deepEqual(site.galleryDetails['Sky 3.jpeg'], {
+      title: 'Lake at sunset',
+      category: 'Nature',
       description: 'Sunset over the lake',
       price: 45000,
     });

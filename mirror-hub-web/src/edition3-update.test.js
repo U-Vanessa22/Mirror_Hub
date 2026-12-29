@@ -13,6 +13,7 @@ const About=require('./pages/About').default;
 const Navbar=require('./components/Navbar').default;
 const Brand=require('./components/Brand').default;
 const Footer=require('./components/Footer').default;
+const AdminDashboard=require('./pages/AdminDashboard').default;
 const {ThemeProvider}=require('./context/ThemeContext');
 const {CartProvider}=require('./context/CartContext');
 const defaults=require('./data/defaults.json');
@@ -124,4 +125,104 @@ test('gallery shows all photo descriptions and reveals illustrative USD prices o
 test('about page uses the new Mirror Hub intro video',()=>{
  const {container}=render(<About onBook={()=>{}}/>);
  expect(container.querySelector('video')).toHaveAttribute('src','/Images/Mirrorhub/Intro_Mirrorhub.MOV');
+});
+test('stock dashboard shows every Seasons look and prefills a chosen variant',async()=>{
+ const originalFetch=global.fetch;
+ const site={
+  ...defaults,
+  inventory:[{
+   id:'stock-1',
+   outfit:'Casual women — look 1',
+   collection:'casual',
+   audience:'women',
+   size:'M',
+   color:'Black',
+   quantity:2,
+   price:null,
+  }],
+  media:[],
+ };
+ global.fetch=jest.fn().mockResolvedValue({
+  ok:true,
+  json:async()=>({site,bookings:[],orders:[],contacts:[],chats:{},views:{},seen:[],blocked:[]}),
+ });
+ try{
+  const {container}=render(<AdminDashboard/>);
+  fireEvent.change(screen.getByLabelText('Administrator token'),{target:{value:'test-token'}});
+  fireEvent.submit(container.querySelector('.admin-login'));
+  fireEvent.click(await screen.findByRole('button',{name:'Stock'}));
+  const heading=await screen.findByRole('heading',{name:'Seasons clothing looks'});
+  expect(heading).toBeInTheDocument();
+  expect(container.querySelectorAll('.stock-look-grid img')).toHaveLength(18);
+  expect(screen.getAllByText('No stock variants tracked yet')).toHaveLength(17);
+  const card=screen.getByRole('img',{name:'Casual women — look 1'}).closest('article');
+  fireEvent.click(within(card).getByRole('button',{name:'Add stock variant'}));
+  const form=within(container.querySelector('#stock-variant-form'));
+  expect(form.getByLabelText('Outfit / item name')).toHaveValue('Casual women — look 1');
+  expect(form.getByLabelText('Collection')).toHaveValue('casual');
+  expect(form.getByLabelText('Audience')).toHaveValue('women');
+ }finally{
+  global.fetch=originalFetch;
+ }
+});
+test('media dashboard shows only Mirror Hub built-ins plus uploaded media',async()=>{
+ jest.useFakeTimers();
+ const originalFetch=global.fetch;
+ const site={
+  ...defaults,
+  inventory:[],
+  media:[{url:'/media/0123456789abcdef0123456789abcdef.jpg',title:'Uploaded portrait',section:'gallery'}],
+ };
+ global.fetch=jest.fn().mockResolvedValue({
+  ok:true,
+  json:async()=>({site,bookings:[],orders:[],contacts:[],chats:{},views:{},seen:[],blocked:[]}),
+ });
+ try{
+  const {container}=render(<AdminDashboard/>);
+  fireEvent.change(screen.getByLabelText('Administrator token'),{target:{value:'test-token'}});
+  await act(async()=>{
+   fireEvent.submit(container.querySelector('.admin-login'));
+   await Promise.resolve();
+   await Promise.resolve();
+  });
+  fireEvent.click(screen.getByRole('button',{name:'Media'}));
+  expect(screen.getByText(/live refresh paused while editing/)).toBeInTheDocument();
+  const callsBeforeRefresh=global.fetch.mock.calls.length;
+  await act(async()=>{jest.advanceTimersByTime(15000)});
+  expect(global.fetch).toHaveBeenCalledTimes(callsBeforeRefresh);
+  expect(screen.getByRole('img',{name:'Still waters'})).toHaveAttribute('src','/Images/Mirrorhub/Sky 3.jpeg');
+  expect(screen.getByRole('img',{name:'IMG_0538'})).toHaveAttribute('src','/Images/Mirrorhub/IMG_0538.JPG.jpeg');
+  expect(screen.queryByRole('img',{name:'Casual women — look 1'})).not.toBeInTheDocument();
+  expect(screen.queryByRole('img',{name:'Mirror Hub logo'})).not.toBeInTheDocument();
+  expect(screen.queryByRole('img',{name:'Volcanoes National Park · image 1'})).not.toBeInTheDocument();
+  expect(screen.getByText('Uploaded portrait · gallery')).toBeInTheDocument();
+  const bundledCard=screen.getByRole('img',{name:'Still waters'}).closest('article');
+  expect(within(bundledCard).getByText('Built in')).toBeInTheDocument();
+  const photoDetails=within(bundledCard).getByText('Edit photo details');
+  expect(photoDetails.closest('details')).not.toHaveAttribute('open');
+  fireEvent.click(photoDetails);
+  expect(photoDetails.closest('details')).toHaveAttribute('open');
+  expect(within(bundledCard).getByLabelText('Description')).toHaveValue('A quiet lake mirrors the last light beneath Rwanda’s mountain silhouettes.');
+  expect(within(bundledCard).getByLabelText(/Illustrative price/)).toHaveValue(24);
+  fireEvent.change(within(bundledCard).getByLabelText('Title'),{target:{value:'Still waters at sunset'}});
+  fireEvent.change(within(bundledCard).getByLabelText('Description'),{target:{value:'A description edited in Media'}});
+  fireEvent.change(within(bundledCard).getByLabelText(/Illustrative price/),{target:{value:'41'}});
+  await act(async()=>{
+   fireEvent.click(within(bundledCard).getByRole('button',{name:'Save photo details'}));
+   await Promise.resolve();
+   await Promise.resolve();
+  });
+  const siteSave=global.fetch.mock.calls.find(([url,options])=>url==='/api/admin/site'&&options.method==='POST');
+  expect(JSON.parse(siteSave[1].body).galleryDetails['Sky 3.jpeg']).toEqual({
+   title:'Still waters at sunset',
+   category:'Nature',
+   description:'A description edited in Media',
+   price:41,
+  });
+  expect(within(bundledCard).queryByRole('button',{name:'Unpublish'})).not.toBeInTheDocument();
+  const uploadedCard=screen.getByRole('img',{name:'Uploaded portrait'}).closest('article');
+  expect(within(uploadedCard).getByRole('button',{name:'Unpublish'})).toBeInTheDocument();
+ }finally{
+  global.fetch=originalFetch;
+ }
 });

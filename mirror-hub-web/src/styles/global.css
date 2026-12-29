@@ -17,6 +17,42 @@
 .admin-photo-preview{width:100%;max-height:180px;object-fit:cover;border-radius:8px}
 .empty-outfits{text-align:center;border:1px dashed var(--line);border-radius:12px;padding:28px}
 @media(max-width:650px){.hero-edition3 .hero-content{width:100%}.header .menu-toggle svg{display:block}}
+.admin-card-grid,.admin-destination-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.admin-destination-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.admin-card-grid>.admin-sub,.admin-destination-grid>.admin-sub{min-width:0;margin:0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.admin-card-grid .admin-photo-preview{height:150px;max-height:none;margin-bottom:12px}
+.stock-card-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.admin-media{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.admin-media>article{display:flex;min-width:0;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.admin-media>article p{margin:0}
+.admin-media img{height:160px;border-radius:8px}
+.media-details{border-top:1px solid var(--line);padding-top:10px}
+.media-details>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;color:var(--gold);font-size:.78rem;font-weight:700;text-transform:uppercase}
+.media-details>summary::-webkit-details-marker{display:none}
+.media-details>summary:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.media-details>summary::after{content:"";width:8px;height:8px;flex-shrink:0;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s}
+.media-details[open]>summary::after{transform:rotate(225deg)}
+.media-details[open]>.form{margin-top:14px}
+.media-origin{align-self:flex-start;padding:4px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:.72rem}
+.chat-thread-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;align-content:start}
+.chat-thread{margin:0}
+.booking-card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.booking-card-heading h3{overflow-wrap:anywhere}
+.booking-status{flex-shrink:0;padding:4px 9px;border:1px solid var(--line);border-radius:999px;background:var(--surface2);font-size:.72rem;text-transform:capitalize}
+.stock-look-grid{margin:18px 0 24px}
+.stock-look-grid img{width:100%;height:220px;object-fit:contain;background:var(--surface2);border-radius:8px}
+.stock-look-grid h3{margin:12px 0 6px}
+.stock-look-grid .ghost{width:100%}
+.admin-overview .admin-stats{margin-bottom:18px}
+.overview-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.overview-panels .admin-panel{min-width:0;margin:0}
+.overview-panels h2,.overview-summary h2{font-size:clamp(1.7rem,2.2vw,2.25rem);margin-bottom:12px}
+.overview-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.overview-status-card{min-width:0;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.overview-status-card span{display:block;margin-bottom:6px;color:var(--muted);font-size:.76rem;text-transform:capitalize}
+.overview-status-card strong{font-size:.95rem;overflow-wrap:anywhere}
+.overview-empty{padding:18px;border:1px dashed var(--line);border-radius:10px;background:var(--bg);color:var(--muted);font-size:.88rem}
+@media(max-width:760px){.overview-panels{grid-template-columns:1fr}}
 
 
 /* Edition 3 update — liquid glass and original brand mark. */

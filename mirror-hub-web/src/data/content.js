@@ -2,6 +2,18 @@ const root=process.env.PUBLIC_URL+'/Images/';
 export const photo=name=>root+'Mirrorhub/'+name;
 export const fashion=n=>root+'SEA5ON/freepik('+n+').png';
 export const coverage=name=>root+'Coverage/'+name+'.webp';
+export const mapPhoto=name=>root+'Mirror-Map/'+encodeURIComponent(name);
+export const destinationImages={
+  'Volcanoes National Park':['Vol.jpg.jpeg','Volca.jpg.jpeg'],
+  Kigali:['city.jpg.jpeg','radisson.jpg.jpeg'],
+  'Akagera National Park':['Akager.jpg.jpeg'],
+  'Nyungwe National Park':['Akag.jpg.jpeg','Nyu.jpg.jpeg','Nyungwe.jpg.jpeg'],
+  'Lake Kivu':['kivu.jpg.jpeg'],
+  'King’s Palace Museum':['Ki.jpg.jpeg','Kings.jpeg','palace.jpg.jpeg'],
+  'Ethnographic Museum':['Muse.jpg.jpeg','Museum.jpg.jpeg'],
+  'Twin Lakes':['Twin lakes.jpg.jpeg','Twin.png'],
+  'Congo Nile Trail':['Congo.jpg.jpeg','Congo-Nile-Trail-Map.jpg.jpeg'],
+};
 export const gallery=[
   ['Sky 3.jpeg','Still waters','Nature','A quiet lake mirrors the last light beneath Rwanda’s mountain silhouettes.',24],
   ['Sis.jpeg','In the garden','Portraits','A sunlit portrait finds a natural frame in the rich green garden.',35],
