@@ -77,10 +77,10 @@ test('mobile navigation button uses a hamburger icon and toggles the navigation'
  expect(screen.getByRole('button',{name:'Close navigation'})).toHaveAttribute('aria-expanded','true');
  expect(screen.getByRole('navigation',{name:'Main navigation'})).toHaveClass('open');
 });
-test('brand uses logo 1 on Seasons and logo 2 on other pages',()=>{
+test('brand uses logo 1 on Seasons and Logo.jpeg on other pages',()=>{
  window.history.pushState({},'','/');
  const {container,rerender}=render(<Brand/>);
- expect(container.querySelector('.brand-mark img')).toHaveAttribute('src','/Images/Mirrorhub/Logo 2.PNG');
+ expect(container.querySelector('.brand-mark img')).toHaveAttribute('src','/Images/Mirrorhub/Logo.jpeg');
  window.history.pushState({},'','/seasons');
  rerender(<Brand/>);
  expect(container.querySelector('.brand-mark img')).toHaveAttribute('src','/Images/Mirrorhub/Logo 1.PNG');
